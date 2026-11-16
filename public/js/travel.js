@@ -100,6 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentDestinationCoordinates = null;
 
+    let isSearching = false;
+
     /*
      * TRUE:
      * User has manually entered the starting location.
@@ -434,7 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function searchDestination() {
 
-        if (!destinationInput) {
+        if (!destinationInput || isSearching) {
             return;
         }
 
@@ -449,6 +451,12 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return;
+        }
+
+        isSearching = true;
+
+        if (searchButton) {
+            searchButton.disabled = true;
         }
 
         currentDestination =
@@ -525,6 +533,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Unable to find travel information.",
                 "error"
             );
+
+        } finally {
+
+            isSearching = false;
+
+            if (searchButton) {
+                searchButton.disabled = false;
+            }
         }
     }
 
@@ -889,7 +905,7 @@ document.addEventListener("DOMContentLoaded", () => {
          */
         params.set(
             "destination",
-            currentDestination
+            currentDestination.trim()
         );
 
         /*
@@ -929,19 +945,52 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        const response =
-            await fetch(
-                `/travel/search?${params.toString()}`
-            );
+        let response;
 
-        const data =
-            await response.json();
+        try {
+            response =
+                await fetch(
+                    `/travel/search?${params.toString()}`
+                );
+        } catch (cause) {
+            const error =
+                new Error(
+                    "Unable to connect to the travel search service. Please try again."
+                );
+            error.cause = cause;
+            throw error;
+        }
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (cause) {
+            if (response.ok) {
+                const error =
+                    new Error(
+                        "The travel search service returned an invalid response."
+                    );
+                error.cause = cause;
+                throw error;
+            }
+        }
 
         if (!response.ok) {
+            const responseMessage =
+                typeof data?.message === "string"
+                    ? data.message
+                    : "";
+
+            if (/^Could not find ".+"\.$/.test(responseMessage)) {
+                throw new Error(
+                    `Could not find "${currentDestination}". Please check the spelling or try a nearby location.`
+                );
+            }
 
             throw new Error(
-                data.message ||
-                "Unable to search travel options."
+                responseMessage ||
+                `Travel search is temporarily unavailable (HTTP ${response.status}).`
             );
         }
 

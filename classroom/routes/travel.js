@@ -110,8 +110,18 @@
 
     async function geocodeLocation(location) {
 
+        const searchLocation =
+            String(location || "").trim();
+
+        if (!searchLocation) {
+            const error =
+                new Error("Location is required.");
+            error.code = "GEOCODE_INVALID_INPUT";
+            throw error;
+        }
+
         const parts =
-            location
+            searchLocation
                 .split(",")
                 .map(part => part.trim())
                 .filter(Boolean);
@@ -142,6 +152,24 @@
                 .filter(Boolean)
                 .join(", ");
         const queries = [
+            {
+                query: searchLocation,
+                detailed: parts.length > 2,
+                required: true
+            },
+            ...(
+                !searchLocation.includes(",") &&
+                searchLocation.split(/\s+/).length <= 3
+                    ? [{
+                        query: makeQuery([
+                            searchLocation,
+                            "India"
+                        ]),
+                        detailed: false,
+                        required: true
+                    }]
+                    : []
+            ),
             {
                 query: makeQuery([
                     landmark,
@@ -247,36 +275,90 @@
             attemptedQueries.add(normalizedQuery);
             const url =
                 buildNominatimSearchUrl(search.query);
-            const response =
-                await fetch(
-                    url,
-                    {
-                        headers: {
-                            "User-Agent":
-                                "Wanderlust Travel Application"
-                        }
-                    }
-                );
+            let response;
 
-            if (!response.ok) {
+            try {
+                response =
+                    await fetch(
+                        url,
+                        {
+                            headers: {
+                                "User-Agent":
+                                    "Wanderlust Travel Application"
+                            }
+                        }
+                    );
+            } catch (cause) {
                 const error =
                     new Error(
-                        `Nominatim search failed with HTTP ${response.status}.`
+                        "Unable to reach Nominatim. Please try again shortly."
+                    );
+                error.code = "GEOCODE_UPSTREAM";
+                error.cause = cause;
+                throw error;
+            }
+
+            if (!response.ok) {
+                const message =
+                    response.status === 429
+                        ? "Nominatim rate limit reached. Please try again shortly."
+                        : `Nominatim search failed with HTTP ${response.status}.`;
+                const error =
+                    new Error(message);
+                error.code = "GEOCODE_UPSTREAM";
+                throw error;
+            }
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (cause) {
+                const error =
+                    new Error(
+                        "Nominatim returned an invalid response."
+                    );
+                error.code = "GEOCODE_UPSTREAM";
+                error.cause = cause;
+                throw error;
+            }
+
+            if (!Array.isArray(data)) {
+                const error =
+                    new Error(
+                        "Nominatim returned an invalid response."
                     );
                 error.code = "GEOCODE_UPSTREAM";
                 throw error;
             }
 
-            const data =
-                await response.json();
-
-            if (!Array.isArray(data) || !data.length) {
+            if (!data.length) {
                 continue;
             }
 
             const candidates =
                 data
                     .map(candidate => {
+                        if (
+                            !candidate ||
+                            typeof candidate !== "object"
+                        ) {
+                            sawInvalidCoordinates = true;
+                            return null;
+                        }
+
+                        if (
+                            candidate.lat === null ||
+                            candidate.lat === undefined ||
+                            String(candidate.lat).trim() === "" ||
+                            candidate.lon === null ||
+                            candidate.lon === undefined ||
+                            String(candidate.lon).trim() === ""
+                        ) {
+                            sawInvalidCoordinates = true;
+                            return null;
+                        }
+
                         const latitude =
                             Number(candidate.lat);
                         const longitude =
@@ -407,7 +489,7 @@
 
         const error =
             new Error(
-                `Could not find "${location}".`
+                `Could not find "${searchLocation}".`
             );
         error.code = "GEOCODE_NOT_FOUND";
         throw error;
