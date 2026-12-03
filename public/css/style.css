@@ -5144,6 +5144,8 @@ footer {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    position: relative;
+    left: -166px;
     color: var(--ivory);
     font-family: "DM Serif Display", Georgia, serif;
     font-size: 24px;
@@ -5301,6 +5303,10 @@ footer {
 
     .footer-social {
         grid-column: 1 / -1;
+    }
+
+    .footer-logo {
+        left: 0;
     }
 }
 
