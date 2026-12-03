@@ -95,12 +95,12 @@
 
     .sidebar-item:hover {
         background: rgba(255, 56, 92, 0.08);
-        color: #ff385c;
+        color: #000000;
     }
 
     .sidebar-item.active {
         background: rgba(255, 56, 92, 0.12);
-        color: #ff385c;
+        color: #000000;
     }
 
     .dashboard-main {
@@ -144,7 +144,7 @@
 
     .dashboard-action:hover {
         border-color: rgba(255, 56, 92, 0.45);
-        color: #ff385c;
+        color: #000000;
     }
 
     .dashboard-panel {
@@ -433,7 +433,7 @@
         border: 1px solid rgba(34, 34, 34, 0.16);
         border-radius: 7px;
         background: #fff;
-        color: #e03150;
+        color: #000000;
         font: inherit;
         font-size: 12px;
         font-weight: 600;
@@ -458,7 +458,7 @@
     .dashboard-shell.dark-mode .keep-off-make-available {
         border-color: var(--dashboard-border);
         background: var(--dashboard-surface);
-        color: #ff8799;
+        color: #000000;
     }
 
     .keep-off-status {
@@ -473,7 +473,7 @@
     }
 
     .keep-off-status[data-state="error"] {
-        color: #b42318;
+        color: #000000;
     }
 
     .dashboard-shell.dark-mode .keep-off-card,
@@ -563,7 +563,7 @@
 
     .service-card i {
         margin-bottom: 16px;
-        color: #ff385c;
+        color: #000000;
         font-size: 22px;
     }
 
@@ -791,9 +791,15 @@
                 Full-screen
             </button>
 
-            <button class="dashboard-action" type="button" id="darkModeToggle">
+            <button
+                class="dashboard-action"
+                type="button"
+                id="darkModeToggle"
+                title="Dark mode"
+                aria-pressed="false"
+            >
                 <i class="fa-solid fa-moon"></i>
-                Dark mode
+                <span class="dark-mode-label">Dark mode</span>
             </button>
         </header>
 
@@ -1040,7 +1046,14 @@
     });
 
     darkModeToggle.addEventListener("click", () => {
-        dashboardShell.classList.toggle("dark-mode");
+        const isDarkMode = dashboardShell.classList.toggle("dark-mode");
+        document.body.classList.toggle("dashboard-dark-mode", isDarkMode);
+
+        const modeLabel = isDarkMode ? "White mode" : "Dark mode";
+        darkModeToggle.title = modeLabel;
+        darkModeToggle.setAttribute("aria-label", modeLabel);
+        darkModeToggle.setAttribute("aria-pressed", String(isDarkMode));
+        darkModeToggle.querySelector(".dark-mode-label").textContent = modeLabel;
     });
 
     fullscreenBtn.addEventListener("click", async () => {

@@ -92,7 +92,7 @@
     min-height: 20px;
     margin-top: 8px;
     text-align: center;
-    color: #b42318;
+    color: #000000;
     font-size: 0.9rem;
     font-weight: 600;
   }
@@ -146,6 +146,22 @@
 </style>
 
   <body>
+  <section class="home-hero" aria-labelledby="home-hero-heading">
+    <div class="home-hero-content">
+      <p class="home-hero-eyebrow">A more thoughtful way to get away</p>
+      <h1 id="home-hero-heading">Find a stay that feels like <em>your place.</em></h1>
+      <p class="home-hero-copy">Slow down, settle in, and discover a little more of somewhere new.</p>
+      <a class="home-hero-link" href="#all-listings">
+        Explore stays
+        <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div class="home-hero-note">
+      <i class="fa-solid fa-compass" aria-hidden="true"></i>
+      <span>Good trips start with a place to belong.</span>
+    </div>
+  </section>
+
   <div class="occasion-search-wrap">
     <div class="occasion-search-bar">
       <div class="occasion-search-field">
@@ -174,9 +190,15 @@
     <div id="occasionDateValidation" class="occasion-validation" aria-live="polite"></div>
   </div>
 
-  <h3>All Listings</h3>
+  <div class="listing-section-heading">
+    <div>
+      <p class="section-eyebrow">Stay a little differently</p>
+      <h2>Places worth the journey</h2>
+    </div>
+    <p>Thoughtful stays for every kind of escape.</p>
+  </div>
 
-<div class="listing-container">
+<div class="listing-container" id="all-listings">
   <% for (let listing of allListings) { %>
     <a href="/listings/<%= listing._id %>" class="listing-link" data-title="<%= listing.title || '' %>" data-location="<%= listing.location || '' %>" data-description="<%= listing.description || '' %>">
       <div class="card">

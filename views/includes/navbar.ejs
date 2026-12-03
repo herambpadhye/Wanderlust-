@@ -1,17 +1,30 @@
-<nav class="navbar">
+<nav class="navbar" id="main-navbar">
 
     <div class="nav-left">
 
-        <a href="/" class="logo">
-            <i class="fa-solid fa-compass"></i>
+        <a href="/" class="logo" aria-label="Wanderlust home">
+            <span class="logo-mark"><i class="fa-solid fa-compass"></i></span>
+            <span class="logo-wordmark">Wanderlust</span>
         </a>
 
+        <button
+            type="button"
+            class="nav-mobile-toggle"
+            id="nav-mobile-toggle"
+            aria-label="Toggle navigation"
+            aria-controls="nav-menu"
+            aria-expanded="false"
+        >
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="nav-menu" id="nav-menu">
         <a href="/listings" class="nav-link">
-            Home
+            Stays
         </a>
 
         <a href="/travel" class="nav-link">
-        All Travel
+            Travel
         </a>
 
         <% if (
@@ -25,6 +38,7 @@
             </a>
 
         <% } %>
+        </div>
 
     </div>
 
@@ -218,3 +232,32 @@ function openDeleteProfileModal() {
 </script>
 
 <% } %>
+
+<script>
+function initializeMobileNavigation() {
+    const toggle = document.getElementById("nav-mobile-toggle");
+    const menu = document.getElementById("nav-menu");
+
+    if (!toggle || !menu) {
+        return;
+    }
+
+    toggle.addEventListener("click", function () {
+        const isOpen = menu.classList.toggle("nav-menu-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.innerHTML = isOpen
+            ? '<i class="fa-solid fa-xmark"></i>'
+            : '<i class="fa-solid fa-bars"></i>';
+    });
+
+    menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            menu.classList.remove("nav-menu-open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        });
+    });
+}
+
+initializeMobileNavigation();
+</script>
